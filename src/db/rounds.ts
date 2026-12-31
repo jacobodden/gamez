@@ -1,12 +1,15 @@
 import { db } from './dexie-db'
+import type { Player, Round, Score } from './dexie-db'
 import { getGame } from '../games'
-import { canMoveDealer, nextDealerId } from '../games/dealer'
-import type { InputField } from '../games/types'
+import { canMoveDealer, openRoundData } from '../games/dealer'
+import type { CardGame, InputField } from '../games/types'
 
 export interface ScoreboardRow {
   player_id: number
   name: string
   scores: (number | null)[]
+  /** Words shown in place of scores (e.g. "Bust"), for games that have them. */
+  labels?: (string | null)[]
   total: number
 }
 
@@ -148,18 +151,29 @@ export async function submitRound(
       })
     }
 
-    // Open-ended games never auto-complete; they always advance to the next
-    // round and wait for the player to press "Finish game". The deal passes
-    // to the next seat.
+    if (gameImpl.isGameOver?.(roundMeta, results)) {
+      await db.sessions.update(sessionId, { status: 'completed' })
+      return { scores: results, complete: true }
+    }
+
+    // Open-ended games otherwise advance to the next round and wait for the
+    // player to press "Finish game". The deal, or the turn to throw, passes to
+    // the next seat.
     if (gameImpl.roundMode === 'open') {
-      const seats = gameImpl.usesDealer
-        ? (await db.players.where('session_id').equals(sessionId).toArray()).map((p) => ({ id: p.id!, order_index: p.order_index }))
-        : []
-      const dealer = nextDealerId(seats, currentData.dealer_player_id)
+      const players = await db.players.where('session_id').equals(sessionId).toArray()
+      const totals = new Map<number, number>()
+      for (const { player_id, score } of [...sessionScores, ...results]) {
+        totals.set(player_id, (totals.get(player_id) ?? 0) + score)
+      }
       await db.rounds.add({
         session_id: sessionId,
         round_number: currentRound.round_number + 1,
-        data_json: dealer === undefined ? {} : { dealer_player_id: dealer },
+        data_json: openRoundData(gameImpl, {
+          config,
+          players: players.map((p) => ({ id: p.id!, order_index: p.order_index })),
+          totals,
+          previous: currentData,
+        }),
       })
 
       return { scores: results, complete: false }
@@ -267,7 +281,8 @@ export async function getScoreboard(sessionId: number): Promise<ScoreboardRespon
   const totalRounds = config.total_rounds ?? 0
   const roundConfigs: { round_number: number }[] = config.round_configs ?? []
 
-  const [players, rounds] = await Promise.all([
+  const [game, players, rounds] = await Promise.all([
+    db.games.get(session.game_id),
     db.players.where('session_id').equals(sessionId).sortBy('order_index'),
     db.rounds.where('session_id').equals(sessionId).sortBy('round_number'),
   ])
@@ -289,6 +304,11 @@ export async function getScoreboard(sessionId: number): Promise<ScoreboardRespon
   const scores = roundIds.length
     ? await db.scores.where('round_id').anyOf(roundIds).toArray()
     : []
+
+  const gameImpl = game ? getGame(game.slug) : undefined
+  if (gameImpl?.getTurn) {
+    return { players: turnScoreboard(gameImpl, players, rounds, scores), rounds_meta: roundsMeta }
+  }
 
   const scoreByRoundAndPlayer = new Map<string, number>()
   for (const score of scores) {
@@ -323,6 +343,25 @@ export async function getScoreboard(sessionId: number): Promise<ScoreboardRespon
   })
 
   return { players: scoreboard, rounds_meta: roundsMeta }
+}
+
+/**
+ * Rows for a game played in turns. Each turn is a round row with one score,
+ * so a player's Nth score is their Nth turn: round N as players count it.
+ */
+function turnScoreboard(game: CardGame, players: Player[], rounds: Round[], scores: Score[]): ScoreboardRow[] {
+  const scoreByRound = new Map(scores.map((s) => [s.round_id, s]))
+  const inOrder = rounds.flatMap((r) => scoreByRound.get(r.id!) ?? [])
+  return players.map((player) => {
+    const own = inOrder.filter((s) => s.player_id === player.id)
+    return {
+      player_id: player.id!,
+      name: player.name,
+      scores: own.map((s) => s.score),
+      labels: own.map((s) => game.getScoreLabel?.(s.data_json) ?? null),
+      total: own.reduce((sum, s) => sum + s.score, 0),
+    }
+  })
 }
 
 function isEmpty(value: unknown): boolean {

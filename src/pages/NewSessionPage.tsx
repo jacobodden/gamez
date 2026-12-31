@@ -5,7 +5,7 @@ import { db } from '../db/dexie-db'
 import { createSession, addPlayer as addPlayerToSession, startSession } from '../db/sessions'
 import { getGame } from '../games'
 import type { Game } from '../db/dexie-db'
-import { getConfigMax, getDefaultConfig } from '../games/types'
+import { getConfigMax, getDefaultConfig, type ConfigValue } from '../games/types'
 import FeltHero from '../components/FeltHero'
 import CardTile from '../components/CardTile'
 
@@ -24,15 +24,20 @@ export default function NewSessionPage() {
   const [selectedGame, setSelectedGame] = useState<Game | null>(null)
   const [title, setTitle] = useState('')
   // null = the user cleared the field; the suggested value is used instead.
-  const [config, setConfig] = useState<Record<string, number | null>>({})
+  const [config, setConfig] = useState<Record<string, ConfigValue | null>>({})
   const [playerNames, setPlayerNames] = useState<string[]>(['', ''])
-  // The name slot (index into playerNames) picked as first dealer.
-  const [dealerSlot, setDealerSlot] = useState(0)
+  // The name slot (index into playerNames) picked as first dealer or thrower.
+  const [firstSlot, setFirstSlot] = useState(0)
   const [creating, setCreating] = useState(false)
 
   const validCount = playerNames.filter(Boolean).length
   const gameImpl = selectedGame ? getGame(selectedGame.slug) : undefined
-  const usesDealer = gameImpl?.usesDealer ?? false
+  // Who goes first: the dealer in card games, the first to throw in darts.
+  const firstPick = gameImpl?.usesDealer
+    ? { key: 'first_dealer_index', id: 'first-dealer', label: 'First dealer' }
+    : gameImpl?.getTurn
+      ? { key: 'first_thrower_index', id: 'first-thrower', label: 'First to throw' }
+      : null
   const defaults = useMemo(
     () => (gameImpl ? getDefaultConfig(gameImpl, validCount) : {}),
     [gameImpl, validCount]
@@ -40,7 +45,7 @@ export default function NewSessionPage() {
 
   // Defaults we last filled in. A field still equal to its previous default
   // follows the player count; once the user edits it, it sticks.
-  const lastDefaults = useRef<Record<string, number>>({})
+  const lastDefaults = useRef<Record<string, ConfigValue>>({})
   const prevGame = useRef<typeof gameImpl>(undefined)
 
   useEffect(() => {
@@ -60,7 +65,7 @@ export default function NewSessionPage() {
       for (const field of gameImpl.getConfigSchema()) {
         const value = next[field.key]
         const max = getConfigMax(gameImpl, field, validCount)
-        if (value != null && max !== undefined && value > max) next[field.key] = max
+        if (typeof value === 'number' && max !== undefined && value > max) next[field.key] = max
       }
       return next
     })
@@ -73,17 +78,20 @@ export default function NewSessionPage() {
   function clampConfig(key: string) {
     const field = selectedGame?.config_schema.find((f) => f.key === key)
     const value = config[key]
-    if (!field || value == null) return
+    if (field?.type !== 'number' || typeof value !== 'number') return
     const clamped = clamp(value, field.min, getConfigMax(gameImpl, field, validCount))
     if (clamped !== value) setConfig((prev) => ({ ...prev, [key]: clamped }))
   }
 
   /** Config to start with: cleared fields take the suggested value, all within range. */
-  function resolvedConfig(): Record<string, number> {
-    const resolved: Record<string, number> = {}
+  function resolvedConfig(): Record<string, ConfigValue> {
+    const resolved: Record<string, ConfigValue> = {}
     for (const field of selectedGame?.config_schema ?? []) {
       const value = config[field.key] ?? defaults[field.key] ?? field.defaultValue
-      resolved[field.key] = clamp(value, field.min, getConfigMax(gameImpl, field, validCount))
+      resolved[field.key] =
+        field.type === 'number'
+          ? clamp(Number(value), field.min, getConfigMax(gameImpl, field, validCount))
+          : value
     }
     return resolved
   }
@@ -95,8 +103,8 @@ export default function NewSessionPage() {
   function removePlayer(i: number) {
     setPlayerNames(playerNames.filter((_, idx) => idx !== i))
     // Keep the pick on the same player as the slots below move up.
-    if (i < dealerSlot) setDealerSlot(dealerSlot - 1)
-    else if (i === dealerSlot) setDealerSlot(0)
+    if (i < firstSlot) setFirstSlot(firstSlot - 1)
+    else if (i === firstSlot) setFirstSlot(0)
   }
 
   function updatePlayer(i: number, name: string) {
@@ -108,11 +116,11 @@ export default function NewSessionPage() {
   async function handleStart() {
     if (!selectedGame) return
     setCreating(true)
-    // Blank slots add no player, so count the dealer's seat among the named
+    // Blank slots add no player, so count the first player's seat among the named
     // ones. A pick that is now blank falls back to the first player.
     const namedSlots = playerNames.flatMap((name, i) => (name ? [i] : []))
-    const sessionConfig = usesDealer
-      ? { ...resolvedConfig(), first_dealer_index: Math.max(0, namedSlots.indexOf(dealerSlot)) }
+    const sessionConfig = firstPick
+      ? { ...resolvedConfig(), [firstPick.key]: Math.max(0, namedSlots.indexOf(firstSlot)) }
       : resolvedConfig()
 
     const session = await createSession(selectedGame.id!, title || undefined)
@@ -213,8 +221,20 @@ export default function NewSessionPage() {
               />
             </div>
             {selectedGame.config_schema.map((field) => {
+              if (field.type === 'boolean') {
+                return (
+                  <Switch
+                    key={field.key}
+                    id={`config-${field.key}`}
+                    label={field.label}
+                    description={field.description}
+                    checked={(config[field.key] ?? defaults[field.key] ?? field.defaultValue) === true}
+                    onChange={(on) => setConfig((prev) => ({ ...prev, [field.key]: on }))}
+                  />
+                )
+              }
               const autoValue = playerCountDefaults?.[field.key] ?? null
-              const value = config[field.key]
+              const value = config[field.key] as number | null | undefined
               const suggested = autoValue ?? field.defaultValue
               const isManuallyEdited = autoValue !== null && value != null && value !== autoValue
               const max = getConfigMax(gameImpl, field, validCount)
@@ -308,17 +328,16 @@ export default function NewSessionPage() {
             )}
           </section>
 
-          {usesDealer && validCount > 0 && (
+          {firstPick && validCount > 0 && (
             <section className="mb-6">
-              <label htmlFor="first-dealer" className={`block ${SECTION_HEADING}`}>
-                First dealer
+              <label htmlFor={firstPick.id} className={`block ${SECTION_HEADING}`}>
+                {firstPick.label}
               </label>
               <select
-                id="first-dealer"
-                value={playerNames[dealerSlot] ? dealerSlot : playerNames.findIndex(Boolean)}
-                onChange={(e) => setDealerSlot(Number(e.target.value))}
-                aria-label="First Dealer"
-                data-testid="first-dealer"
+                id={firstPick.id}
+                value={playerNames[firstSlot] ? firstSlot : playerNames.findIndex(Boolean)}
+                onChange={(e) => setFirstSlot(Number(e.target.value))}
+                data-testid={firstPick.id}
                 className={INPUT}
               >
                 {playerNames.map((name, i) =>
@@ -351,6 +370,51 @@ export default function NewSessionPage() {
 }
 
 const AVATAR_TONES = ['bg-avatar-1', 'bg-avatar-2', 'bg-avatar-3']
+
+/** An on/off option: the whole row is the tap target. */
+function Switch({
+  id,
+  label,
+  description,
+  checked,
+  onChange,
+}: {
+  id: string
+  label: string
+  description?: string
+  checked: boolean
+  onChange: (on: boolean) => void
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      aria-describedby={description ? `${id}-description` : undefined}
+      onClick={() => onChange(!checked)}
+      data-testid={id}
+      className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-left"
+    >
+      <span className="min-w-0">
+        <span className="block text-base font-semibold text-ink">{label}</span>
+        {description && (
+          <span id={`${id}-description`} className="block text-[13px] text-muted">
+            {description}
+          </span>
+        )}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition ${
+          checked ? 'justify-end border-accent bg-accent' : 'justify-start border-line-strong bg-surface-2'
+        }`}
+      >
+        <span className={`h-5 w-5 rounded-full ${checked ? 'bg-on-accent' : 'bg-muted'}`} />
+      </span>
+    </button>
+  )
+}
 
 function CheckIcon() {
   return (

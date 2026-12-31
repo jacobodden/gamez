@@ -34,9 +34,9 @@ const payMeRound = (playerIds: number[], values: number[]) => ({
 })
 
 describe('seedGames', () => {
-  it('seeds all four games', async () => {
+  it('seeds every game', async () => {
     expect((await db.games.toArray()).map((g) => g.slug).sort()).toEqual(
-      ['high-score', 'low-score', 'pay-me', 'up-and-down'],
+      ['darts-301', 'high-score', 'low-score', 'pay-me', 'up-and-down'],
     )
   })
 
@@ -44,7 +44,7 @@ describe('seedGames', () => {
     await db.games.where('slug').equals('pay-me').delete()
     await seedGames(db)
     await seedGames(db)
-    expect(await db.games.count()).toBe(4)
+    expect(await db.games.count()).toBe(getAllGames().length)
     expect(await db.games.where('slug').equals('pay-me').count()).toBe(1)
   })
 
@@ -68,7 +68,7 @@ describe('seedGames', () => {
     const after = await db.games.where('slug').equals('up-and-down').first()
     expect(after?.id).toBe(before!.id)
     expect(after).toMatchObject(gameRow(upAndDown))
-    expect(await db.games.count()).toBe(4)
+    expect(await db.games.count()).toBe(getAllGames().length)
   })
 
   it('leaves rows for games no longer in code alone', async () => {

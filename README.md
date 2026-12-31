@@ -10,6 +10,7 @@ A local-first, installable PWA card game scorekeeper. Track sessions, players, r
 - [**Pay Me**](docs/games/pay-me.md): Contract Rummy over 11 rounds. Lowest total wins.
 - [**High Score**](docs/games/high-score.md): open-ended points for any game where the highest total wins.
 - [**Low Score**](docs/games/low-score.md): open-ended points for any game where the lowest total wins.
+- [**301 Darts**](docs/games/301.md): count down from 301, three darts a turn. First to exactly 0 wins.
 
 ![A Cardz session in progress](docs/images/session-active-desktop-dark.jpg)
 

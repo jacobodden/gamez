@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { listSessions, deleteSession } from '../db/sessions'
 import type { SessionSummary } from '../db/sessions'
 import { getGame } from '../games'
+import { formatTotal } from '../games/types'
 import CardTile from '../components/CardTile'
 import FeltHero from '../components/FeltHero'
 import PageFooter from '../components/PageFooter'
@@ -211,7 +212,19 @@ function leaderText(session: SessionSummary): string | null {
   const { standing } = session
   if (!standing) return null
   const verb = standing.names.length > 1 ? 'lead' : 'leads'
-  return `${standing.names.join(' & ')} ${verb} · ${standing.total} pts`
+  const { value, unit } = sessionTotal(session, standing.total)
+  return `${standing.names.join(' & ')} ${verb} · ${value} ${unit}`
+}
+
+function sessionTotal(session: SessionSummary, total: number) {
+  return formatTotal(session.game_slug ? getGame(session.game_slug) : undefined, total)
+}
+
+/** The winner's total, unless reaching it was the win (0 left in darts). */
+function winnerTotal(session: SessionSummary, total: number): string {
+  const { value, unit, reachedGoal } = sessionTotal(session, total)
+  if (reachedGoal) return ''
+  return unit === 'pts' ? ` · ${value}` : ` · ${value} ${unit}`
 }
 
 function roundText(session: SessionSummary): string {
@@ -417,7 +430,8 @@ function SessionCard({ session, onDelete }: { session: SessionSummary; onDelete:
                   data-testid="session-standing"
                 >
                   <span className="sr-only">Winner: </span>
-                  {session.standing.names.join(' & ')} · {session.standing.total}
+                  {session.standing.names.join(' & ')}
+                  {winnerTotal(session, session.standing.total)}
                 </span>
               )}
               {inlineDelete}

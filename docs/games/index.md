@@ -6,3 +6,4 @@ Rules for each game Cardz keeps score for. The scoring code lives in `src/games/
 - [Pay Me](pay-me.md): Contract Rummy over 11 rounds. Lowest total wins.
 - [High Score](high-score.md): Open-ended points for any game where the highest total wins.
 - [Low Score](low-score.md): Open-ended points for any game where the lowest total wins.
+- [301 Darts](301.md): Count down from 301, three darts a turn. First to exactly 0 wins.

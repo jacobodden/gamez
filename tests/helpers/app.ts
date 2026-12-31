@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 
 export type Theme = 'light' | 'dark'
 
-export type GameSlug = 'up-and-down' | 'pay-me' | 'high-score' | 'low-score'
+export type GameSlug = 'up-and-down' | 'pay-me' | 'high-score' | 'low-score' | 'darts-301'
 
 export interface CreateSessionOptions {
   gameSlug: GameSlug
@@ -306,4 +306,22 @@ export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
   })
 
   expect(hasOverflow, 'document should not scroll horizontally').toBe(false)
+}
+
+/** Throw one turn of 301 darts, e.g. ['T20', 'D5', 'Miss'], and save it. */
+export async function throwTurn(page: Page, player: string, darts: string[]): Promise<void> {
+  await enterDarts(page, player, darts)
+  await page.getByTestId('submit-round').click()
+}
+
+/** Enter darts on the 301 turn pad without saving the turn. */
+export async function enterDarts(page: Page, player: string, darts: string[]): Promise<void> {
+  const pad = page.getByTestId('dart-pad')
+  await expect(pad.getByTestId('thrower')).toHaveText(`${player} to throw`)
+  for (const dart of darts) {
+    const [, modifier, number] = /^([DT]?)(\d+)$/.exec(dart) ?? []
+    if (modifier) await pad.getByRole('button', { name: modifier === 'D' ? 'Double' : 'Triple' }).click()
+    if (number) await pad.getByTestId(`dart-${number}`).click()
+    else await pad.getByRole('button', { name: dart, exact: true }).click()
+  }
 }

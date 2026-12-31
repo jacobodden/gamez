@@ -5,11 +5,12 @@ Pages under `/cardz/`. No server, no sync, no sign-in. `docs/architecture.md` is
 overview: stack, source layout, routes, the Dexie schema, the `CardGame` hooks, themes, PWA,
 scripts, CI and deployment. Read it before you change an area you don't know.
 
-Card game rules:
+Game rules:
 - @docs/games/up-and-down.md
 - @docs/games/pay-me.md
 - @docs/games/high-score.md
 - @docs/games/low-score.md
+- @docs/games/301.md
 
 Work in a `wt` worktree on a `claude/<ticket>-<type>-<desc>` branch and open a PR
 (`~/development/CLAUDE.md`).

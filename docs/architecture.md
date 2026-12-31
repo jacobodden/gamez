@@ -27,6 +27,7 @@ A local-first scorekeeper: a static React app that keeps every session in the br
   - `games/` - one pure module per game + registry
     - `types.ts` - the CardGame interface
     - `upanddown.ts, payme.ts, points.ts` - High/Low Score
+    - `darts301.ts` - 301 Darts: turns, busts and wins
     - `standings.ts` - totals and ranking
   - `db/`
     - `dexie-db.ts` - CardzDB schema, the shared db, dbReady (seeds on load)
@@ -63,7 +64,7 @@ rounds    ++id, session_id, round_number, data_json
 scores    ++id, round_id, player_id, score, data_json
 ```
 
-A session belongs to a game and has players and rounds; each round has one score per player. `data_json` holds game-specific values, such as a round's trump or a player's bid. Game definitions live in code, and `seed.ts` upserts them into `games` on every load so updates reach installed copies.
+A session belongs to a game and has players and rounds; each round has one score per player (in 301 Darts, each turn is a round row with one score; see Games). `data_json` holds game-specific values, such as a round's trump or a player's bid. Game definitions live in code, and `seed.ts` upserts them into `games` on every load so updates reach installed copies.
 
 ## Games
 
@@ -75,6 +76,16 @@ Each game is a pure module implementing `CardGame` (`src/games/types.ts`) and re
 - Optional `validateRound` (e.g. the hook rule), `getRoundInfo` (chips like trump or wilds), `getDefaultConfig` and `getConfigLimits` (a lower config maximum for the number of players, such as the Up and Down peak).
 
 `usesDealer` games store each round's dealer as `data.dealer_player_id` (helpers in `src/games/dealer.ts`), starting from the New game **First dealer**. Fixed games set every round's dealer up front. Open games pass the deal to the next seat when a round is submitted, and `setDealer` (`src/db/rounds.ts`) moves it for the round in play. The Session page marks the dealer with a **D** chip on their player card in every `usesDealer` game; in open games the other cards get a faint **D** that calls `setDealer`. Undo restores the dealer with the round. The shared `getRoundInfo(game, ...)` in `src/games/types.ts` puts the dealer chip first in the round line, so games don't add it.
+
+### Games played in turns
+
+In 301 Darts one player scores at a time. A game like this sets the `getTurn` hook, and each turn is one row in `rounds` with one row in `scores`:
+
+- The round's `data_json` holds what the turn starts from: `thrower_id`, `to_go`, `double_in` and `double_out`. `computeScore` and `validateRound` need nothing else.
+- `score` is the points taken off (0 for a bust), so totals add up as in any high-score game. `formatTotal` turns a total into the score left. The score's `data_json` holds the darts and the bust flag.
+- `isGameOver` ends the session as soon as a player reaches 0.
+- `round_number` counts turns. `roundOfTurn` gives the round players see, and `getScoreboard` lists each player's own turns, so score N is their round N.
+- `DartPad` is the entry for a turn. The darts stay in the page until the turn is submitted.
 
 To add a game: write the module, register it, add unit tests in `tests/unit/` and a rules page in [`docs/games/`](games/index.md).
 

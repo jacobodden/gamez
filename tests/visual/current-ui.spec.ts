@@ -8,6 +8,8 @@ import {
   setTheme,
   submitPointsRound,
   submitUpAndDownRound,
+  enterDarts,
+  throwTurn,
 } from '../helpers/app'
 
 const players = ['Alice', 'Bob', 'Carol']
@@ -78,7 +80,7 @@ test('home page in dark mode', async ({ page }) => {
 
 test('new session picker', async ({ page }) => {
   await page.goto('/sessions/new')
-  await expect(page.getByTestId('game-option')).toHaveCount(4)
+  await expect(page.getByTestId('game-option')).toHaveCount(5)
   await resetScroll(page)
   await expect(page).toHaveScreenshot('new-session-picker.png')
 })
@@ -199,6 +201,40 @@ test('low score completed session', async ({ page }) => {
   await finishGame(page)
   await resetScroll(page)
   await expect(page).toHaveScreenshot('session-low-score-complete.png')
+})
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`301 darts active session in ${theme} mode`, async ({ page }) => {
+    await setTheme(page, theme)
+    await createSession(page, { gameSlug: 'darts-301', title: 'Pub Night', players })
+    await throwTurn(page, 'Alice', ['T20', 'T20', 'T20'])
+    await throwTurn(page, 'Bob', ['20', '5', 'Miss'])
+    await throwTurn(page, 'Carol', ['T19', '19', '3'])
+    await throwTurn(page, 'Alice', ['T20', 'T20'])
+    await enterDarts(page, 'Bob', ['D16', '25'])
+    await resetScroll(page)
+    await expect(page).toHaveScreenshot(`session-301-active-${theme}.png`)
+  })
+
+  test(`301 darts completed session in ${theme} mode`, async ({ page }) => {
+    await setTheme(page, theme)
+    await createSession(page, { gameSlug: 'darts-301', title: 'Pub Night', players })
+    await throwTurn(page, 'Alice', ['T20', 'T20', 'T20'])
+    await throwTurn(page, 'Bob', ['20', '5', 'Miss'])
+    await throwTurn(page, 'Carol', ['T19', '19', '3'])
+    await throwTurn(page, 'Alice', ['T20', 'T7', 'D20'])
+    await expect(page.getByTestId('winner-panel')).toBeVisible()
+    await resetScroll(page)
+    await expect(page).toHaveScreenshot(`session-301-complete-${theme}.png`)
+  })
+}
+
+test('301 darts options on the new game page', async ({ page }) => {
+  await page.goto('/sessions/new')
+  await page.locator('[data-game-slug="darts-301"]').click()
+  await page.getByTestId('config-double_out').scrollIntoViewIfNeeded()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(page).toHaveScreenshot('new-session-301-options.png')
 })
 
 test('dark mode active session', async ({ page }) => {

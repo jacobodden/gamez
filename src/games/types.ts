@@ -37,14 +37,36 @@ export interface PlayerScoreResult {
   data: Record<string, any>
 }
 
-export interface ConfigField {
+interface ConfigFieldBase {
   key: string
   label: string
+  description?: string
+}
+
+export interface NumberConfigField extends ConfigFieldBase {
   type: 'number'
   defaultValue: number
   min?: number
   max?: number
-  description?: string
+}
+
+/** An on/off option, shown as a switch. */
+export interface BooleanConfigField extends ConfigFieldBase {
+  type: 'boolean'
+  defaultValue: boolean
+}
+
+export type ConfigField = NumberConfigField | BooleanConfigField
+export type ConfigValue = number | boolean
+
+/** What an open game needs to set up its next round or turn. */
+export interface TurnContext {
+  config: Record<string, any>
+  players: readonly { id: number; order_index: number }[]
+  /** Points so far, by player id. */
+  totals: ReadonlyMap<number, number>
+  /** The data of the round just played; undefined for the first. */
+  previous?: Record<string, any>
 }
 
 /** A labelled fact about a round (trump, dealer, wild card...) shown as a chip. */
@@ -84,8 +106,8 @@ export interface CardGame {
   maxPlayers: number
   /** Which total wins the game. */
   scoreDirection: ScoreDirection
-  /** The card shown for this game on the home screen. */
-  cardFace: CardFace
+  /** The card (or the dartboard) shown for this game on the home screen. */
+  cardFace: CardFace | 'dartboard'
   /** Fixed games pre-generate rounds; open games create them as they are played. */
   roundMode?: RoundMode
   /**
@@ -127,6 +149,38 @@ export interface CardGame {
    * below, which adds it.
    */
   getRoundInfo?(meta: RoundMeta): RoundInfoChip[]
+  /**
+   * Set only by open games played in turns, where one player scores at a time
+   * (301 Darts). Each turn is a row in `rounds` with one score, and a round is
+   * one turn for every player. Returns the data stored on the next turn's row,
+   * with the player whose turn it is as `thrower_id`.
+   */
+  getTurn?(context: TurnContext): { thrower_id: number }
+  /** Whether the scores just entered end an open game (e.g. a player reached 0). */
+  isGameOver?(meta: RoundMeta, results: PlayerScoreResult[]): boolean
+  /** A word to show in place of a score, from its stored data (e.g. "Bust"). */
+  getScoreLabel?(data: Record<string, any>): string | null
+  /** What wins, for the session page's top line. Without it, "highest/lowest total wins". */
+  getGoal?(config: Record<string, any>): string
+  /** How a total is shown. Without it, the total itself in "pts". See `formatTotal()`. */
+  formatTotal?(total: number): DisplayTotal
+}
+
+export interface DisplayTotal {
+  value: number
+  unit: string
+  /** The player reached the score that wins, so there is nothing left to show. */
+  reachedGoal?: boolean
+}
+
+/** A player's total as shown on screen, e.g. 120 "pts", or 181 "left" in 301. */
+export function formatTotal(game: CardGame | undefined, total: number): DisplayTotal {
+  return game?.formatTotal?.(total) ?? { value: total, unit: 'pts' }
+}
+
+/** The round a turn belongs to: round 1 is every player's first turn. */
+export function roundOfTurn(turnNumber: number, playerCount: number): number {
+  return Math.floor((turnNumber - 1) / Math.max(1, playerCount)) + 1
 }
 
 /**
@@ -140,8 +194,8 @@ export function getRoundInfo(game: CardGame, meta: RoundMeta, context: RoundInfo
 }
 
 /** Config defaults for `game` at `playerCount`, falling back to the schema. */
-export function getDefaultConfig(game: CardGame, playerCount: number): Record<string, number> {
-  const defaults: Record<string, number> = {}
+export function getDefaultConfig(game: CardGame, playerCount: number): Record<string, ConfigValue> {
+  const defaults: Record<string, ConfigValue> = {}
   for (const field of game.getConfigSchema()) {
     defaults[field.key] = field.defaultValue
   }
@@ -157,6 +211,7 @@ export function getConfigMax(
   field: ConfigField,
   playerCount: number
 ): number | undefined {
+  if (field.type !== 'number') return undefined
   const limit = playerCount >= 1 ? game?.getConfigLimits?.(playerCount)[field.key]?.max : undefined
   if (limit === undefined) return field.max
   return field.max === undefined ? limit : Math.min(field.max, limit)

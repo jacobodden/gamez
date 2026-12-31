@@ -1,6 +1,7 @@
 import { db } from './dexie-db'
 import { getGame } from '../games'
 import { topByTotal } from '../games/standings'
+import { openRoundData } from '../games/dealer'
 import type { Game } from './dexie-db'
 
 export interface SessionStanding {
@@ -80,12 +81,16 @@ export async function listSessions(): Promise<SessionSummary[]> {
     const seated = playersBySession.get(s.id!) ?? []
     const direction = (game && getGame(game.slug)?.scoreDirection) ?? 'high'
 
-    const rows = seated
-      .filter((p) => totals.has(p.id!))
-      .map((p) => ({ name: p.name, total: totals.get(p.id!)! }))
+    // No standing until something is scored. From then on every player counts,
+    // also one who has not had their first turn yet (301 Darts).
+    const started = seated.some((p) => totals.has(p.id!))
+    const rows = started ? seated.map((p) => ({ name: p.name, total: totals.get(p.id!) ?? 0 })) : []
     const top = topByTotal(rows, direction)
-    // Each scored round gives every seated player one score.
-    const roundsScored = Math.max(0, ...seated.map((p) => scoreCounts.get(p.id!) ?? 0))
+    const counts = seated.map((p) => scoreCounts.get(p.id!) ?? 0)
+    // A scored round gives every seated player one score. In a game played in
+    // turns, a round counts once everyone has thrown, or when the game ends.
+    const roundsScored =
+      counts.length === 0 ? 0 : s.status === 'active' ? Math.min(...counts) : Math.max(...counts)
     const totalRounds = s.config_json?.total_rounds
 
     return {
@@ -204,13 +209,15 @@ export async function startSession(sessionId: number, config?: Record<string, an
       config_json: { ...config, total_rounds: 0, round_configs: [] },
     })
 
-    // Later rounds get their dealer as each round is submitted.
+    // Later rounds get their dealer or thrower as each round is submitted.
     await db.rounds.add({
       session_id: sessionId,
       round_number: 1,
-      data_json: usesDealer
-        ? { dealer_player_id: players[firstDealerIndex % players.length].id! }
-        : {},
+      data_json: openRoundData(gameImpl, {
+        config: config ?? {},
+        players: players.map((p) => ({ id: p.id!, order_index: p.order_index })),
+        totals: new Map(),
+      }),
     })
     return
   }

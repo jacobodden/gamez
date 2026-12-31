@@ -1,4 +1,4 @@
-import type { CardGame, RoundInfoChip, RoundMeta } from './types'
+import type { CardGame, RoundInfoChip, RoundMeta, TurnContext } from './types'
 
 /**
  * The dealer is stored on each round as `data.dealer_player_id`. Fixed games
@@ -15,16 +15,35 @@ export function canMoveDealer(game: CardGame | undefined): boolean {
   return !!game?.usesDealer && game.roundMode === 'open'
 }
 
+export function inSeatOrder<T extends { order_index: number }>(players: readonly T[]): T[] {
+  return [...players].sort((a, b) => a.order_index - b.order_index)
+}
+
+/**
+ * The data an open game's next round starts with: the turn, or the dealer.
+ * Without `context.previous` it is the first round.
+ */
+export function openRoundData(game: CardGame, context: TurnContext): Record<string, any> {
+  if (game.getTurn) return game.getTurn(context)
+  if (!game.usesDealer) return {}
+  const { config, players, previous } = context
+  const dealer = previous
+    ? nextSeatId(players, previous.dealer_player_id)
+    : inSeatOrder(players)[(config.first_dealer_index ?? 0) % players.length].id
+  return dealer === undefined ? {} : { dealer_player_id: dealer }
+}
+
 /**
  * The player after `currentId` in seat order (`order_index`), wrapping
- * around. Undefined when there's no current dealer or they aren't seated.
+ * around: the next dealer, or the next to throw in darts. Undefined when
+ * there's no current player or they aren't seated.
  */
-export function nextDealerId(
+export function nextSeatId(
   players: readonly { id: number; order_index: number }[],
   currentId: number | undefined
 ): number | undefined {
   if (currentId === undefined) return undefined
-  const seats = [...players].sort((a, b) => a.order_index - b.order_index)
+  const seats = inSeatOrder(players)
   const at = seats.findIndex((p) => p.id === currentId)
   if (at === -1) return undefined
   return seats[(at + 1) % seats.length].id

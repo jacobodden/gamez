@@ -2,12 +2,14 @@ import type { CardGame } from './types'
 import { upAndDown } from './upanddown'
 import { payMe } from './payme'
 import { highScore, lowScore } from './points'
+import { darts301 } from './darts301'
 
 const registry: Record<string, CardGame> = {
   'up-and-down': upAndDown,
   'pay-me': payMe,
   'high-score': highScore,
   'low-score': lowScore,
+  'darts-301': darts301,
 }
 
 export function getGame(slug: string): CardGame | undefined {

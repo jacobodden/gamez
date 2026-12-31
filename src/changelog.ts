@@ -23,6 +23,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31',
+    date: '2026-12-31',
+    title: 'New game: 301 Darts',
+    items: [
+      'Keep score for 301. Tap in each dart, and Cardz counts down, spots a bust and ends the game when someone reaches exactly 0.',
+      'Choose double in, double out and who throws first when you start.',
+    ],
+  },
+  {
     id: '2026-11-27',
     date: '2026-11-27',
     title: 'Pay Me shows who deals',

@@ -3,7 +3,7 @@ import { getAllGames, getGame } from '../../src/games'
 import { canSplitMissedTricks, upAndDown } from '../../src/games/upanddown'
 import { payMe } from '../../src/games/payme'
 import { highScore, lowScore } from '../../src/games/points'
-import { nextDealerId } from '../../src/games/dealer'
+import { nextSeatId } from '../../src/games/dealer'
 import { getConfigMax, getDefaultConfig, getRoundInfo, type RoundMeta } from '../../src/games/types'
 
 const meta = (hand_size = 0): RoundMeta => ({ round_number: 1, hand_size, data: {} })
@@ -14,7 +14,7 @@ describe('registry', () => {
       expect(getGame(game.slug)).toBe(game)
     }
     expect(getAllGames().map((g) => g.slug).sort()).toEqual(
-      ['high-score', 'low-score', 'pay-me', 'up-and-down'],
+      ['darts-301', 'high-score', 'low-score', 'pay-me', 'up-and-down'],
     )
   })
 
@@ -358,13 +358,13 @@ describe('dealer', () => {
   ]
 
   it('passes to the next seat by order, wrapping around', () => {
-    expect(nextDealerId(seats, 5)).toBe(9)
-    expect(nextDealerId(seats, 9)).toBe(7)
-    expect(nextDealerId(seats, 7)).toBe(5)
+    expect(nextSeatId(seats, 5)).toBe(9)
+    expect(nextSeatId(seats, 9)).toBe(7)
+    expect(nextSeatId(seats, 7)).toBe(5)
   })
 
   it('has no next dealer without a seated current one', () => {
-    expect(nextDealerId(seats, undefined)).toBeUndefined()
-    expect(nextDealerId(seats, 42)).toBeUndefined()
+    expect(nextSeatId(seats, undefined)).toBeUndefined()
+    expect(nextSeatId(seats, 42)).toBeUndefined()
   })
 })

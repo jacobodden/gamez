@@ -14,6 +14,7 @@ Scorekeeping for card games.
 - [Pay Me](games/pay-me.md)
 - [High Score](games/high-score.md)
 - [Low Score](games/low-score.md)
+- [301 Darts](games/301.md)
 
 ## Project
 
