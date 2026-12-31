@@ -1,14 +1,14 @@
 ---
-state: active
+state: paused
 ---
 
 # Plan
 
-A local-first, installable PWA that keeps the score for card games and darts. It is hosted on GitHub Pages, and all data stays in the browser.
+Gamez (named Cardz until 2026-12-31) is a local-first, installable PWA that keeps the score for card games and darts. It is hosted on GitHub Pages, and all data stays in the browser.
 
 ## Next step
 
-Rename the app from Cardz to Gamez, on Forgejo and GitHub, because it now keeps score for more than card games.
+None. The todo list is empty: add an item there when there is new work, and set the state to `active`.
 
 ## 1. Supported games
 
@@ -22,4 +22,4 @@ Rename the app from Cardz to Gamez, on Forgejo and GitHub, because it now keeps 
 
 ## 2. Todo
 
-- Rename the app to Gamez everywhere: the repos, the Pages address, the app name and the docs. Saved games do not need to be kept.
+Empty.

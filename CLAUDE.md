@@ -1,7 +1,7 @@
-# cardz
+# gamez
 
-A card-game score keeper: a local-first PWA (Vite, React 19, Tailwind 4, Dexie) on GitHub
-Pages under `/cardz/`. No server, no sync, no sign-in. `docs/architecture.md` is the
+A score keeper for card games and darts: a local-first PWA (Vite, React 19, Tailwind 4, Dexie) on GitHub
+Pages under `/gamez/`. No server, no sync, no sign-in. `docs/architecture.md` is the
 overview: stack, source layout, routes, the Dexie schema, the `CardGame` hooks, themes, PWA,
 scripts, CI and deployment. Read it before you change an area you don't know.
 
@@ -40,7 +40,7 @@ Work in a `wt` worktree on a `claude/<ticket>-<type>-<desc>` branch and open a P
 When players would notice a change, add an entry at the top of `src/changelog.ts`, in plain
 words for players. `id` is the release date, with a suffix for a second entry that day.
 Never change a shipped `id`: it is what each installed copy remembers as seen, and a new top
-entry is what shows the "Cardz updated" toast.
+entry is what shows the "Gamez updated" toast.
 
 ## Tests
 - `npm run lint`, `npm run build`, `npm run test:unit` (Vitest), `npm run test:e2e`
@@ -62,15 +62,15 @@ entry is what shows the "Cardz updated" toast.
 ## Docs
 Docs are Markdown in `docs/`, with the contents in `docs/README.md`. They are the spec for
 the code: change them in the same pull request as the code they describe. History and
-research are in the Forgejo wiki, cloned at `cardz/wiki/` next to the worktrees
-(`git clone https://devbox.dwelf-daggertooth.ts.net:9443/jodden/cardz.wiki.git wiki`).
+research are in the Forgejo wiki, cloned at `gamez/wiki/` next to the worktrees
+(`git clone https://devbox.dwelf-daggertooth.ts.net:9443/jodden/gamez.wiki.git wiki`).
 Which page goes where: devbox-home issue #6. Written text uses ASCII punctuation (Worn
 Hoodie, Writing: Characters).
 - When you add a game, add its rules page under `docs/games/`: link it from
   `docs/games/index.md` and `docs/README.md`, and list it in `README.md`.
 - The wiki page `Design-History` is generated. Edit the template in
   `tests/design-history/gallery.ts`, run `npm run design:index` (or `npm run
-  design:capture` for a new milestone), then commit and push in `cardz/wiki/`. The wiki has
+  design:capture` for a new milestone), then commit and push in `gamez/wiki/`. The wiki has
   no pull requests: look at the page before you push.
 - The planning notes in the wiki are a record. Do not change them; write a new page.
 

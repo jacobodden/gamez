@@ -1,6 +1,6 @@
 # Games
 
-Rules for each game Cardz keeps score for. The scoring code lives in `src/games/`.
+Rules for each game Gamez keeps score for. The scoring code lives in `src/games/`.
 
 - [Up and Down the River](up-and-down.md): Trick-taking. Bid the exact number of tricks you will win. Highest total wins.
 - [Pay Me](pay-me.md): Contract Rummy over 11 rounds. Lowest total wins.

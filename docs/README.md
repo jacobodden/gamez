@@ -1,6 +1,6 @@
-# Cardz docs
+# Gamez docs
 
-Scorekeeping for card games.
+Scorekeeping for card games and darts.
 
 ## Guide
 
@@ -19,10 +19,10 @@ Scorekeeping for card games.
 ## Project
 
 - [Plan](plan.md): supported games and the todo list
-- [Design history](https://devbox.dwelf-daggertooth.ts.net:9443/jodden/cardz/wiki/Design-History) (wiki)
+- [Design history](https://devbox.dwelf-daggertooth.ts.net:9443/jodden/gamez/wiki/Design-History) (wiki)
 
 ## Planning notes
 
-- [Points games and mobile plan](https://devbox.dwelf-daggertooth.ts.net:9443/jodden/cardz/wiki/Points-Games-and-Mobile-Plan) (wiki)
-- [idb vs Dexie.js comparison](https://devbox.dwelf-daggertooth.ts.net:9443/jodden/cardz/wiki/IDB-vs-Dexie) (wiki)
-- [Storage refactor comparison](https://devbox.dwelf-daggertooth.ts.net:9443/jodden/cardz/wiki/Storage-Refactor-Comparison) (wiki)
+- [Points games and mobile plan](https://devbox.dwelf-daggertooth.ts.net:9443/jodden/gamez/wiki/Points-Games-and-Mobile-Plan) (wiki)
+- [idb vs Dexie.js comparison](https://devbox.dwelf-daggertooth.ts.net:9443/jodden/gamez/wiki/IDB-vs-Dexie) (wiki)
+- [Storage refactor comparison](https://devbox.dwelf-daggertooth.ts.net:9443/jodden/gamez/wiki/Storage-Refactor-Comparison) (wiki)

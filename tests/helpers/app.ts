@@ -24,10 +24,10 @@ async function seedStorage(page: Page, key: string, value: string): Promise<void
   await page.addInitScript(
     ([k, v]) => {
       try {
-        if (sessionStorage.getItem('cardz-test-seeded')) return
+        if (sessionStorage.getItem('gamez-test-seeded')) return
         localStorage.setItem(k, v)
         // Mark after every init script has run on this first page.
-        addEventListener('DOMContentLoaded', () => sessionStorage.setItem('cardz-test-seeded', '1'))
+        addEventListener('DOMContentLoaded', () => sessionStorage.setItem('gamez-test-seeded', '1'))
       } catch {
         // about:blank and other opaque origins have no storage.
       }
@@ -56,7 +56,7 @@ export async function editSavedRows(
           reject(error)
           return
         }
-        const request = indexedDB.open('cardz')
+        const request = indexedDB.open('gamez')
         request.onerror = () => reject(request.error)
         request.onsuccess = () => {
           const database = request.result

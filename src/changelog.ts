@@ -4,7 +4,7 @@
  *
  * Adding an entry at the top is what makes an update "new": after the app
  * updates itself, players who had seen an older entry get a one-time
- * "Cardz updated" toast with the top entry's title. Builds with no new entry
+ * "Gamez updated" toast with the top entry's title. Builds with no new entry
  * (internal fixes, tests) update quietly.
  *
  * `id` must be unique and is never changed once shipped: it's what each
@@ -22,6 +22,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  {
+    id: '2026-12-31b',
+    date: '2026-12-31',
+    title: 'Cardz is now Gamez',
+    items: [
+      'A new name, because the app now keeps score for more than card games.',
+      'Gamez has a new address. If you installed Cardz, remove it and install Gamez from here.',
+      'Games saved in Cardz do not move to Gamez.',
+    ],
+  },
   {
     id: '2026-12-31',
     date: '2026-12-31',

@@ -9,7 +9,7 @@ import { DEFAULT_THEME_ID, THEME_STORAGE_KEY, themeColorMap } from './src/themes
 function injectThemes(): Plugin {
   const themes = { defaultId: DEFAULT_THEME_ID, storageKey: THEME_STORAGE_KEY, colors: themeColorMap() }
   return {
-    name: 'cardz-inject-themes',
+    name: 'gamez-inject-themes',
     transformIndexHtml(html) {
       if (!html.includes('__THEMES__')) throw new Error('index.html is missing the __THEMES__ placeholder')
       return html.replace('__THEMES__', JSON.stringify(themes))
@@ -18,7 +18,7 @@ function injectThemes(): Plugin {
 }
 
 export default defineConfig({
-  base: process.env.NODE_ENV === 'production' ? '/cardz/' : '/',
+  base: process.env.NODE_ENV === 'production' ? '/gamez/' : '/',
   plugins: [
     react(),
     injectThemes(),
@@ -27,9 +27,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: 'Cardz',
-        short_name: 'Cardz',
-        description: 'Card game score tracker',
+        name: 'Gamez',
+        short_name: 'Gamez',
+        description: 'Score keeper for card games and darts',
         theme_color: '#1e6b4e',
         background_color: '#eef3ef',
         display: 'standalone',

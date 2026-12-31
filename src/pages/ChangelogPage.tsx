@@ -17,7 +17,7 @@ export default function ChangelogPage() {
       <FeltHero>
         <div className="pt-1 pb-5">
           <h1 className="text-[32px] leading-tight font-extrabold tracking-tight">What's new</h1>
-          <p className="mt-0.5 text-sm text-on-felt/85">Recent updates to Cardz</p>
+          <p className="mt-0.5 text-sm text-on-felt/85">Recent updates to Gamez</p>
         </div>
       </FeltHero>
 

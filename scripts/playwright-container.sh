@@ -30,7 +30,7 @@ else
   exit 1
 fi
 
-volume="cardz-playwright-node-modules-${version}"
+volume="gamez-playwright-node-modules-${version}"
 tty_args=""
 [ -t 1 ] && tty_args="-t"
 

@@ -74,7 +74,7 @@ export default function Layout() {
             <header className="safe-x max-w-7xl mx-auto py-1.5 sm:py-2 flex items-center justify-between">
               <Link
                 to="/"
-                aria-label="Cardz home"
+                aria-label="Gamez home"
                 className={`-ml-1 ${iconButton}`}
               >
                 <img

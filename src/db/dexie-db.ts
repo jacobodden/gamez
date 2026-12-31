@@ -43,7 +43,7 @@ export interface Score {
   data_json: Record<string, any>
 }
 
-export class CardzDB extends Dexie {
+export class GamezDB extends Dexie {
   games!: EntityTable<Game, 'id'>
   sessions!: EntityTable<Session, 'id'>
   players!: EntityTable<Player, 'id'>
@@ -51,7 +51,7 @@ export class CardzDB extends Dexie {
   scores!: EntityTable<Score, 'id'>
 
   constructor() {
-    super('cardz')
+    super('gamez')
     this.version(1).stores({
       games: '++id, &slug, name, description, min_players, max_players, config_schema',
       sessions: '++id, game_id, title, status, config_json, created_at',
@@ -62,7 +62,7 @@ export class CardzDB extends Dexie {
   }
 }
 
-export const db = new CardzDB()
+export const db = new GamezDB()
 
 // Exported so callers (and tests) can wait for the initial seed to finish.
 export const dbReady = seedGames(db)

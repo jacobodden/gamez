@@ -1,4 +1,4 @@
-import type { CardzDB, Game } from './dexie-db'
+import type { GamezDB, Game } from './dexie-db'
 import { getAllGames } from '../games'
 import type { CardGame } from '../games/types'
 
@@ -30,7 +30,7 @@ function sameRow(a: Omit<Game, 'id'>, b: Omit<Game, 'id'>): boolean {
  * still point at it). Rows for games no longer in code are left alone so old
  * sessions keep their game name.
  */
-export async function seedGames(db: CardzDB) {
+export async function seedGames(db: GamezDB) {
   await db.transaction('rw', db.games, async () => {
     const existing = new Map((await db.games.toArray()).map((g) => [g.slug, g]))
 

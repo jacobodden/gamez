@@ -26,7 +26,7 @@ All cards matching the round's hand size are wild. Round 1 deals 3 cards, so thr
 
 The first hand deals 3 cards to each player. Each later round adds 1 more card, peaking at 13 cards in round 11.
 
-When you start a game, pick the **First dealer** (the first player by default). The dealer's card shows a solid **D**, and the round line names them. The deal passes to the next player each round and comes back around to the first dealer. Pay Me's rounds are set when the game starts, so you can't move the dealer during the game. Games started before Cardz had a Pay Me dealer show no dealer.
+When you start a game, pick the **First dealer** (the first player by default). The dealer's card shows a solid **D**, and the round line names them. The deal passes to the next player each round and comes back around to the first dealer. Pay Me's rounds are set when the game starts, so you can't move the dealer during the game. Games started before Gamez had a Pay Me dealer show no dealer.
 
 ### Turns
 

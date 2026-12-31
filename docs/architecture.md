@@ -10,7 +10,7 @@ A local-first scorekeeper: a static React app that keeps every session in the br
 - **UI**: Vite, React 19, React Router, Tailwind CSS v4 (`@theme` tokens, no config file)
 - **Storage**: Dexie.js over IndexedDB; components read with `useLiveQuery`
 - **Offline**: PWA via `vite-plugin-pwa`, auto-updating service worker that precaches the build
-- **Hosting**: GitHub Pages under the `/cardz/` base path
+- **Hosting**: GitHub Pages under the `/gamez/` base path
 - **Tests**: Vitest + fake-indexeddb (unit), Playwright (e2e and visual)
 - **Lint**: oxlint
 
@@ -30,7 +30,7 @@ A local-first scorekeeper: a static React app that keeps every session in the br
     - `darts301.ts` - 301 Darts: turns, busts and wins
     - `standings.ts` - totals and ranking
   - `db/`
-    - `dexie-db.ts` - CardzDB schema, the shared db, dbReady (seeds on load)
+    - `dexie-db.ts` - GamezDB schema, the shared db, dbReady (seeds on load)
     - `seed.ts` - upserts game definitions by slug
     - `sessions.ts, rounds.ts` - data access helpers
 - `tests/`
@@ -50,11 +50,11 @@ A local-first scorekeeper: a static React app that keeps every session in the br
 
 Pages can fill a bar stuck to the bottom of the screen with `PageFooter` (Home uses it for What's new); the page scrolls behind it. The app shell is `min-h-dvh`, not `100vh`, which in mobile Safari is taller than the visible area.
 
-The router uses `basename={import.meta.env.BASE_URL}`. GitHub Pages has no SPA fallback, so `public/404.html` stores the requested path in `sessionStorage` and redirects to `/cardz/`, where the app restores it.
+The router uses `basename={import.meta.env.BASE_URL}`. GitHub Pages has no SPA fallback, so `public/404.html` stores the requested path in `sessionStorage` and redirects to `/gamez/`, where the app restores it.
 
 ## Data model
 
-One Dexie database, `cardz`, with five tables:
+One Dexie database, `gamez`, with five tables:
 
 ```
 games     ++id, &slug, name, description, min_players, max_players, config_schema
@@ -95,7 +95,7 @@ The UI is the **Card Table** design: a felt band across the top holds the page t
 
 - **Light and dark mode**: follows the system by default; the moon/sun button in the header switches it.
 - **Color themes**: Felt, Midnight, Ocean, Ember, Graphite, Bagel and Skol, picked from the palette button in the header. Mode and theme are independent and remembered on the device.
-- **Design history**: dated screenshots of how the app has looked over time are in the [design history](https://devbox.dwelf-daggertooth.ts.net:9443/jodden/cardz/wiki/Design-History).
+- **Design history**: dated screenshots of how the app has looked over time are in the [design history](https://devbox.dwelf-daggertooth.ts.net:9443/jodden/gamez/wiki/Design-History).
 
 > [!NOTE]
 > The app has its own color themes. They are not tied to the Worn Hoodie design system that the other projects use.
@@ -112,7 +112,7 @@ When a game ends on screen (Finish, or the last Up & Down round), `SessionPage` 
 
 ## PWA and icons
 
-The manifest and service worker are configured in `vite.config.ts`. After the auto-updating service worker installs a new build and reloads, `UpdateToast` shows "Cardz updated" once, with a link to What's new, when `src/changelog.ts` has a newer top entry than the one saved in `localStorage('lastSeenUpdate')`. Fresh installs see no toast, and builds with no new entry update quietly. Install icons are generated from `public/pwa-icon.png` with `npm run generate-pwa-assets`. The header logo is a separate transparent image, `public/app-logo.png`.
+The manifest and service worker are configured in `vite.config.ts`. After the auto-updating service worker installs a new build and reloads, `UpdateToast` shows "Gamez updated" once, with a link to What's new, when `src/changelog.ts` has a newer top entry than the one saved in `localStorage('lastSeenUpdate')`. Fresh installs see no toast, and builds with no new entry update quietly. Install icons are generated from `public/pwa-icon.png` with `npm run generate-pwa-assets`. The header logo is a separate transparent image, `public/app-logo.png`.
 
 ## Scripts
 

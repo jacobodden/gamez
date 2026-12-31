@@ -420,7 +420,7 @@ test('Header: icon links home, theme toggle switches, no New Game link', async (
   await header.getByRole('button', { name: 'Switch to light mode' }).click()
   await expect(page.locator('html')).not.toHaveClass(/dark/)
 
-  const home = header.getByRole('link', { name: 'Cardz home' })
+  const home = header.getByRole('link', { name: 'Gamez home' })
   await expect(home.locator('img')).toHaveJSProperty('complete', true)
   await expect(home.locator('img')).not.toHaveJSProperty('naturalWidth', 0)
   await home.click()
@@ -806,7 +806,7 @@ test('Theme picker: switching to Midnight recolors the app and survives a reload
 
 test('Header logo is the transparent cards-and-pencil art, not the PWA icon', async ({ page }) => {
   await page.goto('/')
-  const logo = page.getByRole('link', { name: 'Cardz home' }).locator('img')
+  const logo = page.getByRole('link', { name: 'Gamez home' }).locator('img')
   await expect(logo).toHaveAttribute('src', /app-logo\.png$/)
   const pixels = await logo.evaluate(async (img: HTMLImageElement) => {
     await img.decode()
@@ -895,7 +895,7 @@ test('Header: felt under the iOS status bar, seamless with the band, pinned on s
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
   expect((await header.boundingBox())!.y).toBe(0)
-  await expect(page.getByRole('link', { name: 'Cardz home' })).toBeInViewport()
+  await expect(page.getByRole('link', { name: 'Gamez home' })).toBeInViewport()
 })
 
 test('Session: one card per player with name, total, rank and this round', async ({ page }) => {

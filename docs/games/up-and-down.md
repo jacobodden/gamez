@@ -11,7 +11,7 @@ A trick-taking game where you bid the exact number of tricks you will win. Takin
 
 ### Peak hand size
 
-With *P* players, the peak is `floor(51 / P)` cards, and the game lasts `peak * 2 - 1` rounds. For example, 6 players peak at 8 cards over 15 rounds. Cardz suggests a peak of 10 cards, or the deck limit when it is lower. When you start a game, you can set any peak from 1 up to the deck limit. The New game page shows that limit next to the field.
+With *P* players, the peak is `floor(51 / P)` cards, and the game lasts `peak * 2 - 1` rounds. For example, 6 players peak at 8 cards over 15 rounds. Gamez suggests a peak of 10 cards, or the deck limit when it is lower. When you start a game, you can set any peak from 1 up to the deck limit. The New game page shows that limit next to the field.
 
 ## Each round
 
@@ -32,7 +32,7 @@ Starting at the dealer's left, each player bids the exact number of tricks they 
 
 ### The hook rule
 
-The dealer may not bid a number that makes the total of all bids equal the number of tricks available, so at least one player must miss. Some tables treat this as optional; Cardz always enforces it and won't accept a round whose bids add up to the hand size.
+The dealer may not bid a number that makes the total of all bids equal the number of tricks available, so at least one player must miss. Some tables treat this as optional; Gamez always enforces it and won't accept a round whose bids add up to the hand size.
 
 ### Play tricks
 
@@ -49,7 +49,7 @@ Scoring rewards precision, not just winning tricks.
 - **Make your bid:** win exactly the number of tricks you bid to score 10 points plus 1 per trick. Bidding 3 and winning 3 scores 13; bidding 0 and winning 0 scores 10.
 - **Miss your bid:** win more or fewer tricks than you bid and you score 0 for the round.
 
-When scoring a round, Cardz checks the results are possible: at least one player must miss (the hook rule guarantees it), the bids of the players marked as made can't add up to more than the round's tricks, since each of them won exactly their bid, and the tricks left over must be shareable among the players who missed so that none of them won exactly their bid. For example, a player who bid 0 and missed won at least one trick, so one must be left for them.
+When scoring a round, Gamez checks the results are possible: at least one player must miss (the hook rule guarantees it), the bids of the players marked as made can't add up to more than the round's tricks, since each of them won exactly their bid, and the tricks left over must be shareable among the players who missed so that none of them won exactly their bid. For example, a player who bid 0 and missed won at least one trick, so one must be left for them.
 
 The highest total after the whole up-and-down cycle wins.
 

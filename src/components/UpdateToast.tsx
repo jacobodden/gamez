@@ -14,7 +14,7 @@ function readSeen(): string | null {
 }
 
 /**
- * "Cardz updated" once after the app updates to a build with a new
+ * "Gamez updated" once after the app updates to a build with a new
  * changelog entry (see src/changelog.ts), linking to What's new.
  */
 export default function UpdateToast() {
@@ -46,7 +46,7 @@ export default function UpdateToast() {
       className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl border border-line-strong bg-surface py-3 pr-2 pl-4 shadow-lg"
     >
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold text-ink">Cardz updated</p>
+        <p className="text-sm font-bold text-ink">Gamez updated</p>
         <p className="line-clamp-2 text-sm text-muted">{entry.title}</p>
       </div>
       <Link

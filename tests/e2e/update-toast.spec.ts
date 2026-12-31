@@ -22,7 +22,7 @@ test('after an update, the toast links to What\'s new and shows only once', asyn
   await setSeenUpdate(page, '2000-01-01')
   await page.goto('/')
   await expect(toast(page)).toBeVisible()
-  await expect(toast(page)).toContainText('Cardz updated')
+  await expect(toast(page)).toContainText('Gamez updated')
   await expect(toast(page)).toContainText(latest.title)
 
   await toast(page).getByRole('link', { name: "What's new" }).click()

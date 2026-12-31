@@ -1,8 +1,8 @@
-# Cardz
+# Gamez
 
-A local-first, installable PWA card game scorekeeper. Track sessions, players, rounds, and scores for your favorite card games.
+A local-first, installable PWA scorekeeper for card games and darts. Track sessions, players, rounds, and scores for your favorite games.
 
-[Hosted on GitHub Pages](https://jacobodden.github.io/cardz/). No server, no sync, no sign-in: all data stays in your browser (IndexedDB via Dexie.js).
+[Hosted on GitHub Pages](https://jacobodden.github.io/gamez/). No server, no sync, no sign-in: all data stays in your browser (IndexedDB via Dexie.js).
 
 ## Games
 
@@ -12,10 +12,10 @@ A local-first, installable PWA card game scorekeeper. Track sessions, players, r
 - [**Low Score**](docs/games/low-score.md): open-ended points for any game where the lowest total wins.
 - [**301 Darts**](docs/games/301.md): count down from 301, three darts a turn. First to exactly 0 wins.
 
-![A Cardz session in progress](docs/images/session-active-desktop-dark.jpg)
+![A Gamez session in progress](docs/images/session-active-desktop-dark.jpg)
 
 Built with Vite, React 19, Tailwind CSS v4 and Dexie.js. `npm install`, then `npm run dev` (localhost:5173); `npm run test:unit` and `npm run test:e2e` for the tests. Every script is listed in [Architecture](docs/architecture.md#scripts).
 
 ## Docs
 
-Start at [docs/index.md](docs/index.md): game rules and architecture (with the design, scripts, tests and CI). The design history and earlier planning notes are in the [wiki](https://devbox.dwelf-daggertooth.ts.net:9443/jodden/cardz/wiki).
+Start at [docs/index.md](docs/index.md): game rules and architecture (with the design, scripts, tests and CI). The design history and earlier planning notes are in the [wiki](https://devbox.dwelf-daggertooth.ts.net:9443/jodden/gamez/wiki).
