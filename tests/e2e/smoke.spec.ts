@@ -804,7 +804,7 @@ test('Theme picker: switching to Midnight recolors the app and survives a reload
   await expect(page.getByRole('menuitemradio', { name: 'Felt' })).toHaveAttribute('aria-checked', 'false')
 })
 
-test('Header logo is the transparent cards-and-pencil art, not the PWA icon', async ({ page }) => {
+test('Header logo is the transparent poker chip, not the PWA icon', async ({ page }) => {
   await page.goto('/')
   const logo = page.getByRole('link', { name: 'Gamez home' }).locator('img')
   await expect(logo).toHaveAttribute('src', /app-logo\.png$/)

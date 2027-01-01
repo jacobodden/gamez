@@ -23,6 +23,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2027-01-01',
+    date: '2027-01-01',
+    title: 'A new app icon',
+    items: [
+      'Gamez has a new icon: a black and orange poker chip. It is also the logo at the top of the app. The Bagel and Skol themes keep their own logos.',
+      'If your home screen still shows the old icon, remove Gamez and install it again. Removing it can delete your saved games.',
+    ],
+  },
+  {
     id: '2026-12-31b',
     date: '2026-12-31',
     title: 'Cardz is now Gamez',

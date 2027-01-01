@@ -46,6 +46,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        // The source of the install icons: large, and no page shows it.
+        globIgnores: ['pwa-icon.png'],
         cleanupOutdatedCaches: true,
       },
       // Playwright runs the dev server; keep the service worker out of tests so

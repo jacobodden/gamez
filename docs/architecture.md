@@ -112,7 +112,7 @@ When a game ends on screen (Finish, or the last Up & Down round), `SessionPage` 
 
 ## PWA and icons
 
-The manifest and service worker are configured in `vite.config.ts`. After the auto-updating service worker installs a new build and reloads, `UpdateToast` shows "Gamez updated" once, with a link to What's new, when `src/changelog.ts` has a newer top entry than the one saved in `localStorage('lastSeenUpdate')`. Fresh installs see no toast, and builds with no new entry update quietly. Install icons are generated from `public/pwa-icon.png` with `npm run generate-pwa-assets`. The header logo is a separate transparent image, `public/app-logo.png`.
+The manifest and service worker are configured in `vite.config.ts`. After the auto-updating service worker installs a new build and reloads, `UpdateToast` shows "Gamez updated" once, with a link to What's new, when `src/changelog.ts` has a newer top entry than the one saved in `localStorage('lastSeenUpdate')`. Fresh installs see no toast, and builds with no new entry update quietly. The app icon is a poker chip, drawn in `app-icon/chip.svg`. `npm run generate-pwa-assets` draws it into `public/pwa-icon.png` and the transparent header logo `public/app-logo.png`, then makes the other icons (`pwa-assets.config.ts`): on a grey tile for a phone's home screen, and transparent for browser tabs and desktop installs. Run it after a change to the SVG, and commit the files.
 
 ## Scripts
 
@@ -131,7 +131,7 @@ The manifest and service worker are configured in `vite.config.ts`. After the au
 | `npm run test:ui` | Playwright UI mode |
 | `npm run design:capture` | Capture a dated design-history milestone into the wiki clone (`../wiki`) |
 | `npm run design:index` | Write the wiki's design-history page again without capturing |
-| `npm run generate-pwa-assets` | Regenerate install icons and favicons from `public/pwa-icon.png` |
+| `npm run generate-pwa-assets` | Regenerate the install icons, favicons and header logo from `app-icon/chip.svg` |
 
 ## Tests and CI
 

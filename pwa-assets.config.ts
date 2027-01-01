@@ -1,8 +1,10 @@
 import { defineConfig, minimal2023Preset } from '@vite-pwa/assets-generator/config'
 
-// Felt green, from --felt in src/index.css. Fills the padding around the
-// maskable and Apple icons so it matches the icon's own background.
-const FELT = '#1E6B4E'
+// On a phone's home screen the poker chip sits on a full square tile of Worn
+// Hoodie's dark `border`, like the other apps with a picture icon. It fills 90%
+// of the Apple icon, and 80% (the safe zone) of the maskable icon. The favicons
+// and the desktop icons are the chip alone, on transparency.
+const TILE = '#47484d'
 
 export default defineConfig({
   headLinkOptions: { preset: '2023' },
@@ -14,14 +16,17 @@ export default defineConfig({
         [48, 'favicon-48x48.ico'],
         [64, 'favicon.ico'],
       ],
+      padding: 0,
     },
     maskable: {
       ...minimal2023Preset.maskable,
-      resizeOptions: { background: FELT },
+      padding: 0.2,
+      resizeOptions: { background: TILE },
     },
     apple: {
       ...minimal2023Preset.apple,
-      resizeOptions: { background: FELT },
+      padding: 0.1,
+      resizeOptions: { background: TILE },
     },
   },
   images: ['public/pwa-icon.png'],
