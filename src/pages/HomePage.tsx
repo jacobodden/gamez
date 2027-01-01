@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { listSessions, deleteSession } from '../db/sessions'
 import type { SessionSummary } from '../db/sessions'
 import { getGame } from '../games'
-import { formatTotal } from '../games/types'
+import { formatPoints, formatTotal } from '../games/types'
 import CardTile from '../components/CardTile'
 import FeltHero from '../components/FeltHero'
 import PageFooter from '../components/PageFooter'
@@ -213,7 +213,7 @@ function leaderText(session: SessionSummary): string | null {
   if (!standing) return null
   const verb = standing.names.length > 1 ? 'lead' : 'leads'
   const { value, unit } = sessionTotal(session, standing.total)
-  return `${standing.names.join(' & ')} ${verb} · ${value} ${unit}`
+  return `${standing.names.join(' & ')} ${verb} · ${formatPoints(value)} ${unit}`
 }
 
 function sessionTotal(session: SessionSummary, total: number) {
@@ -224,7 +224,7 @@ function sessionTotal(session: SessionSummary, total: number) {
 function winnerTotal(session: SessionSummary, total: number): string {
   const { value, unit, reachedGoal } = sessionTotal(session, total)
   if (reachedGoal) return ''
-  return unit === 'pts' ? ` · ${value}` : ` · ${value} ${unit}`
+  return ` · ${formatPoints(value)}${unit === 'pts' ? '' : ` ${unit}`}`
 }
 
 function roundText(session: SessionSummary): string {

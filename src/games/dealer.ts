@@ -33,6 +33,14 @@ export function openRoundData(game: CardGame, context: TurnContext): Record<stri
   return dealer === undefined ? {} : { dealer_player_id: dealer }
 }
 
+/** Whose turn is next in a game played in turns: the next seat, or the one picked to start. */
+export function turnPlayerId({ config, players, previous }: TurnContext): number {
+  return (
+    nextSeatId(players, previous?.thrower_id) ??
+    inSeatOrder(players)[(config.first_thrower_index ?? 0) % players.length].id
+  )
+}
+
 /**
  * The player after `currentId` in seat order (`order_index`), wrapping
  * around: the next dealer, or the next to throw in darts. Undefined when

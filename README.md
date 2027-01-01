@@ -1,6 +1,6 @@
 # Gamez
 
-A local-first, installable PWA scorekeeper for card games and darts. Track sessions, players, rounds, and scores for your favorite games.
+A local-first, installable PWA scorekeeper for card games, darts and dice games. Track sessions, players, rounds, and scores for your favorite games.
 
 [Hosted on GitHub Pages](https://jacobodden.github.io/gamez/). No server, no sync, no sign-in: all data stays in your browser (IndexedDB via Dexie.js).
 
@@ -11,6 +11,7 @@ A local-first, installable PWA scorekeeper for card games and darts. Track sessi
 - [**High Score**](docs/games/high-score.md): open-ended points for any game where the highest total wins.
 - [**Low Score**](docs/games/low-score.md): open-ended points for any game where the lowest total wins.
 - [**301 Darts**](docs/games/301.md): count down from 301, three darts a turn. First to exactly 0 wins.
+- [**Farkle**](docs/games/farkle.md): roll six dice, set aside what scores, and bank it before you farkle. Highest total wins.
 
 ![A Gamez session in progress](docs/images/session-active-desktop-dark.jpg)
 

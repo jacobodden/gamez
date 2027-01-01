@@ -513,7 +513,7 @@ test('Session: unknown id shows not found instead of loading forever', async ({
 
 test('seeding: existing installs gain the new games', async ({ page }) => {
   await page.goto('/sessions/new')
-  await expect(page.getByTestId('game-option')).toHaveCount(5)
+  await expect(page.getByTestId('game-option')).toHaveCount(6)
 
   // Simulate an existing install that only knows the original two games.
   await editSavedRows(page, 'games', (game) =>
@@ -521,7 +521,7 @@ test('seeding: existing installs gain the new games', async ({ page }) => {
   )
 
   await page.reload()
-  await expect(page.getByTestId('game-option')).toHaveCount(5)
+  await expect(page.getByTestId('game-option')).toHaveCount(6)
   await expect(
     page.locator('[data-testid="game-option"][data-game-slug="high-score"]')
   ).toBeVisible()

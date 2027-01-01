@@ -28,6 +28,7 @@ A local-first scorekeeper: a static React app that keeps every session in the br
     - `types.ts` - the CardGame interface
     - `upanddown.ts, payme.ts, points.ts` - High/Low Score
     - `darts301.ts` - 301 Darts: turns, busts and wins
+    - `farkle.ts` - Farkle: combinations, banking and the last turns
     - `standings.ts` - totals and ranking
   - `db/`
     - `dexie-db.ts` - GamezDB schema, the shared db, dbReady (seeds on load)
@@ -64,7 +65,7 @@ rounds    ++id, session_id, round_number, data_json
 scores    ++id, round_id, player_id, score, data_json
 ```
 
-A session belongs to a game and has players and rounds; each round has one score per player (in 301 Darts, each turn is a round row with one score; see Games). `data_json` holds game-specific values, such as a round's trump or a player's bid. Game definitions live in code, and `seed.ts` upserts them into `games` on every load so updates reach installed copies.
+A session belongs to a game and has players and rounds; each round has one score per player (in 301 Darts and Farkle, each turn is a round row with one score; see Games). `data_json` holds game-specific values, such as a round's trump or a player's bid. Game definitions live in code, and `seed.ts` upserts them into `games` on every load so updates reach installed copies.
 
 ## Games
 
@@ -79,15 +80,15 @@ Each game is a pure module implementing `CardGame` (`src/games/types.ts`) and re
 
 ### Games played in turns
 
-In 301 Darts one player scores at a time. A game like this sets the `getTurn` hook, and each turn is one row in `rounds` with one row in `scores`:
+In 301 Darts and Farkle one player scores at a time. A game like this sets the `getTurn` hook, and each turn is one row in `rounds` with one row in `scores`:
 
-- The round's `data_json` holds what the turn starts from: `thrower_id`, `to_go`, `double_in` and `double_out`. `computeScore` and `validateRound` need nothing else.
-- `score` is the points taken off (0 for a bust), so totals add up as in any high-score game. `formatTotal` turns a total into the score left. The score's `data_json` holds the darts and the bust flag.
-- `isGameOver` ends the session as soon as a player reaches 0.
+- The round's `data_json` holds what the turn starts from: always `thrower_id`, then what the game needs (`to_go` and the in and out options in 301; the total, the minimum to open and the last turns in Farkle). `computeScore` and `validateRound` need nothing else.
+- `score` is the points of the turn (0 for a bust or a farkle), so totals add up as in any high-score game. In 301 it is the points taken off, and `formatTotal` turns a total into the score left. The score's `data_json` holds what was entered.
+- `isGameOver` ends the session: in 301 as soon as a player reaches 0, in Farkle after the turn that `getTurn` marked `final`. When a player reaches the target, `getTurn` stores them as `closer_id` on every later turn, and the final turn is the seat before them.
 - `round_number` counts turns. `roundOfTurn` gives the round players see, and `getScoreboard` lists each player's own turns, so score N is their round N.
-- `DartPad` is the entry for a turn. The darts stay in the page until the turn is submitted.
+- Each game has a pad for its turns, listed by slug in `src/components/turnPads.ts` (`DartPad`, `FarklePad`). What is entered stays in the page until the turn is submitted. The turn can be submitted when `validateRound` returns `null`, and `getTurnAction` names the button.
 
-To add a game: write the module, register it, add unit tests in `tests/unit/` and a rules page in [`docs/games/`](games/index.md).
+To add a game: write the module, register it (and its pad, for a game played in turns), add unit tests in `tests/unit/` and a rules page in [`docs/games/`](games/index.md).
 
 ## Design
 

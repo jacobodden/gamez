@@ -32,11 +32,12 @@ export default function NewSessionPage() {
 
   const validCount = playerNames.filter(Boolean).length
   const gameImpl = selectedGame ? getGame(selectedGame.slug) : undefined
-  // Who goes first: the dealer in card games, the first to throw in darts.
+  // Who goes first: the dealer in card games, the first to throw or roll in
+  // games played in turns.
   const firstPick = gameImpl?.usesDealer
     ? { key: 'first_dealer_index', id: 'first-dealer', label: 'First dealer' }
     : gameImpl?.getTurn
-      ? { key: 'first_thrower_index', id: 'first-thrower', label: 'First to throw' }
+      ? { key: 'first_thrower_index', id: 'first-thrower', label: `First to ${gameImpl.turnVerb ?? 'throw'}` }
       : null
   const defaults = useMemo(
     () => (gameImpl ? getDefaultConfig(gameImpl, validCount) : {}),

@@ -14,7 +14,7 @@ describe('registry', () => {
       expect(getGame(game.slug)).toBe(game)
     }
     expect(getAllGames().map((g) => g.slug).sort()).toEqual(
-      ['darts-301', 'high-score', 'low-score', 'pay-me', 'up-and-down'],
+      ['darts-301', 'farkle', 'high-score', 'low-score', 'pay-me', 'up-and-down'],
     )
   })
 

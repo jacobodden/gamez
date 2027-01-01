@@ -1,19 +1,20 @@
 import type { CardGame } from '../games/types'
 import BagelSuit from './BagelSuit'
 import Dartboard from './Dartboard'
+import Dice from './Dice'
 import { useTheme } from './themeContext'
 
 const RED_SUITS = new Set(['♥', '♦'])
 
 const TILE = 'w-10 h-[54px] shrink-0 rounded-md bg-card-face border border-card-edge flex'
 
-/** A mini playing card (e.g. K♠), or the dartboard, that stands for a game in lists. */
+/** A mini playing card (e.g. K♠), or the dartboard or dice, that stands for a game in lists. */
 export default function CardTile({ face }: { face: CardGame['cardFace'] }) {
   const { suitArt } = useTheme()
-  if (face === 'dartboard') {
+  if (face === 'dartboard' || face === 'dice') {
     return (
       <div aria-hidden="true" className={`${TILE} items-center justify-center`}>
-        <Dartboard />
+        {face === 'dice' ? <Dice /> : <Dartboard />}
       </div>
     )
   }

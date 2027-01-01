@@ -1,6 +1,6 @@
 # Gamez docs
 
-Scorekeeping for card games and darts.
+Scorekeeping for card games, darts and dice games.
 
 ## Guide
 
@@ -15,6 +15,7 @@ Scorekeeping for card games and darts.
 - [High Score](games/high-score.md)
 - [Low Score](games/low-score.md)
 - [301 Darts](games/301.md)
+- [Farkle](games/farkle.md)
 
 ## Project
 

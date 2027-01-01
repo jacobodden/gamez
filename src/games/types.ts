@@ -106,8 +106,8 @@ export interface CardGame {
   maxPlayers: number
   /** Which total wins the game. */
   scoreDirection: ScoreDirection
-  /** The card (or the dartboard) shown for this game on the home screen. */
-  cardFace: CardFace | 'dartboard'
+  /** The card (or the dartboard, or dice) shown for this game on the home screen. */
+  cardFace: CardFace | 'dartboard' | 'dice'
   /** Fixed games pre-generate rounds; open games create them as they are played. */
   roundMode?: RoundMode
   /**
@@ -151,11 +151,17 @@ export interface CardGame {
   getRoundInfo?(meta: RoundMeta): RoundInfoChip[]
   /**
    * Set only by open games played in turns, where one player scores at a time
-   * (301 Darts). Each turn is a row in `rounds` with one score, and a round is
+   * (301 Darts, Farkle). Each turn is a row in `rounds` with one score, and a round is
    * one turn for every player. Returns the data stored on the next turn's row,
-   * with the player whose turn it is as `thrower_id`.
+   * with the player whose turn it is as `thrower_id`. The game also needs a
+   * turn pad in `src/components/turnPads.ts`, and a `validateRound` that
+   * returns `null` only when the turn can be saved.
    */
   getTurn?(context: TurnContext): { thrower_id: number }
+  /** What a player does on their turn, e.g. "First to throw". */
+  turnVerb?: 'throw' | 'roll'
+  /** The label of the button that saves the turn entered so far. */
+  getTurnAction?(meta: RoundMeta, input: PlayerScoreInput): string
   /** Whether the scores just entered end an open game (e.g. a player reached 0). */
   isGameOver?(meta: RoundMeta, results: PlayerScoreResult[]): boolean
   /** A word to show in place of a score, from its stored data (e.g. "Bust"). */
@@ -176,6 +182,11 @@ export interface DisplayTotal {
 /** A player's total as shown on screen, e.g. 120 "pts", or 181 "left" in 301. */
 export function formatTotal(game: CardGame | undefined, total: number): DisplayTotal {
   return game?.formatTotal?.(total) ?? { value: total, unit: 'pts' }
+}
+
+/** Points with a thousands separator, e.g. 10,350. */
+export function formatPoints(points: number): string {
+  return points.toLocaleString('en-US')
 }
 
 /** The round a turn belongs to: round 1 is every player's first turn. */

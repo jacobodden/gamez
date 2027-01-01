@@ -3,11 +3,13 @@ import {
   createSession,
   finishGame,
   resetScroll,
+  rollTurn,
   setPalette,
   setSeenUpdate,
   setTheme,
   submitPointsRound,
   submitUpAndDownRound,
+  enterCombos,
   enterDarts,
   throwTurn,
 } from '../helpers/app'
@@ -80,7 +82,7 @@ test('home page in dark mode', async ({ page }) => {
 
 test('new session picker', async ({ page }) => {
   await page.goto('/sessions/new')
-  await expect(page.getByTestId('game-option')).toHaveCount(5)
+  await expect(page.getByTestId('game-option')).toHaveCount(6)
   await resetScroll(page)
   await expect(page).toHaveScreenshot('new-session-picker.png')
 })
@@ -228,6 +230,36 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page).toHaveScreenshot(`session-301-complete-${theme}.png`)
   })
 }
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`farkle active session in ${theme} mode`, async ({ page }) => {
+    await setTheme(page, theme)
+    await createSession(page, { gameSlug: 'farkle', title: 'Dice Night', players })
+    await rollTurn(page, 'Alice', ['straight', 'three-5'])
+    await rollTurn(page, 'Bob', ['three-6', 'farkle'])
+    await rollTurn(page, 'Carol', ['three-4', 'one'])
+    await rollTurn(page, 'Alice', ['one', 'five'])
+    await enterCombos(page, 'Bob', ['three-4', 'one'])
+    await resetScroll(page)
+    await expect(page).toHaveScreenshot(`session-farkle-active-${theme}.png`)
+  })
+}
+
+test('farkle last turn, after a farkle', async ({ page }) => {
+  await createSession(page, { gameSlug: 'farkle', title: 'Dice Night', players })
+  await rollTurn(page, 'Alice', ['six-kind', 'six-kind', 'six-kind', 'four'])
+  await enterCombos(page, 'Bob', ['three-1', 'farkle'])
+  await resetScroll(page)
+  await expect(page).toHaveScreenshot('session-farkle-last-turn.png')
+})
+
+test('farkle options on the new game page', async ({ page }) => {
+  await page.goto('/sessions/new')
+  await page.locator('[data-game-slug="farkle"]').click()
+  await expect(page.getByTestId('config-opening_score')).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(page).toHaveScreenshot('new-session-farkle-options.png')
+})
 
 test('301 darts options on the new game page', async ({ page }) => {
   await page.goto('/sessions/new')

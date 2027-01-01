@@ -13,14 +13,13 @@ import type { RoundMetaInfo, ScoreboardRow } from '../db/rounds'
 import { getGame } from '../games'
 import { canMoveDealer } from '../games/dealer'
 import { topByTotal } from '../games/standings'
-import { formatTotal, getRoundInfo, roundOfTurn, type InputField, type PlayerScoreInput, type RoundInfoChip, type ScoreDirection } from '../games/types'
+import { formatPoints, formatTotal, getRoundInfo, roundOfTurn, type InputField, type PlayerScoreInput, type RoundInfoChip, type ScoreDirection } from '../games/types'
 import FeltHero from '../components/FeltHero'
 import HeaderActions from '../components/HeaderActions'
 import { HeroSlotContext } from '../components/heroSlot'
 import BagelSuit from '../components/BagelSuit'
 import Celebration from '../components/Celebration'
-import DartPad from '../components/DartPad'
-import { playTurn, type Dart, type TurnStart } from '../games/darts301'
+import { turnPads } from '../components/turnPads'
 import { prefersReducedMotion } from '../celebration/motion'
 import { useTheme } from '../components/themeContext'
 import type { Suit } from '../games/types'
@@ -35,6 +34,8 @@ const CHIP_TONES: Record<NonNullable<RoundInfoChip['tone']>, string> = {
 function chipTone(chip: RoundInfoChip): string {
   return chip.tone ? CHIP_TONES[chip.tone] : 'text-ink'
 }
+
+const NOTHING_ENTERED = { round: 0, data: {} }
 
 type FieldValue = string | number | boolean
 
@@ -96,7 +97,7 @@ function rankOf(total: number, totals: number[], direction: ScoreDirection): num
 
 /** A round's score with a "+", unless it lowers the shown total (`countsDown`). */
 function formatRoundScore(score: number, direction: ScoreDirection, countsDown: boolean): string {
-  return direction === 'high' && !countsDown && score > 0 ? `+${score}` : String(score)
+  return `${direction === 'high' && !countsDown && score > 0 ? '+' : ''}${formatPoints(score)}`
 }
 
 export default function SessionPage() {
@@ -105,9 +106,9 @@ export default function SessionPage() {
   const { iconButton } = useContext(HeroSlotContext)
   const [roundData, setRoundData] = useState<Record<string, string | number>>({})
   const [playerData, setPlayerData] = useState<Record<number, Record<string, FieldValue>>>({})
-  // The darts of the turn being thrown (301 Darts), with the round they belong
-  // to: another tab can save that turn, and they must not pass to the next player.
-  const [entered, setEntered] = useState<{ round: number; darts: Dart[] }>({ round: 0, darts: [] })
+  // What is entered on the turn pad (darts, dice), with the round it belongs to:
+  // another tab can save that turn, and it must not pass to the next player.
+  const [entered, setEntered] = useState<{ round: number; data: Record<string, any> }>(NOTHING_ENTERED)
   const [showHistory, setShowHistory] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [undoing, setUndoing] = useState(false)
@@ -135,7 +136,6 @@ export default function SessionPage() {
 
   const session = data?.session ?? null
   const round = data?.round ?? null
-  const darts = round && entered.round === round.round_number ? entered.darts : []
   const players = useMemo(() => data?.players ?? [], [data])
   const roundsMeta = data?.roundsMeta ?? []
 
@@ -146,15 +146,15 @@ export default function SessionPage() {
 
     try {
       const round_data = collectRoundData(round.fields, roundData)
-      const scores = turnStart
-        ? [{ player_id: turnStart.thrower_id, data: { darts } }]
+      const scores = turnInput
+        ? [turnInput]
         : collectScores(round.fields, players, playerData)
 
       await submitRound(sessionId, { round_data, scores })
 
       setRoundData({})
       setPlayerData({})
-      setEntered({ round: 0, darts: [] })
+      setEntered(NOTHING_ENTERED)
     } catch (err: any) {
       setError(err.message)
     }
@@ -169,7 +169,7 @@ export default function SessionPage() {
       await undoLastRound(sessionId)
       setPlayerData({})
       setRoundData({})
-      setEntered({ round: 0, darts: [] })
+      setEntered(NOTHING_ENTERED)
     } catch (err: any) {
       setError(err.message)
     }
@@ -240,9 +240,16 @@ export default function SessionPage() {
 
   // Games played in turns: whose turn it is and what they throw from.
   const turnStart =
-    gameImpl?.getTurn && round && !round.complete ? (round.data_json as TurnStart) : null
+    gameImpl?.getTurn && round && !round.complete ? (round.data_json as { thrower_id: number }) : null
   const thrower = turnStart && players.find((p) => p.player_id === turnStart.thrower_id)
-  const turn = turnStart && playTurn(turnStart, darts)
+  const turnInput: PlayerScoreInput | null = turnStart && {
+    player_id: turnStart.thrower_id,
+    data: entered.round === round!.round_number ? entered.data : {},
+  }
+  const turnMeta = turnStart && { round_number: round!.round_number, hand_size: 0, data: turnStart }
+  // Whether the turn on the pad can be saved: three darts thrown, or points to bank.
+  const turnReady = !!turnMeta && !gameImpl?.validateRound?.(turnMeta, [turnInput!])
+  const TurnPad = gameImpl && turnPads[gameImpl.slug]
 
   /** The info chips for a round, from its stored data: dealer first, then the game's own. */
   function roundInfo(roundNum: number, data: Record<string, any> | undefined): RoundInfoChip[] {
@@ -327,7 +334,7 @@ export default function SessionPage() {
   const winnerRows = players.filter((p) => winners.has(p.player_id))
   const winnerTotal = formatTotal(gameImpl, winnerRows[0]?.total ?? 0)
   const rounds = `${scoredCount} round${scoredCount === 1 ? '' : 's'}`
-  const winnerNote = !gameImpl?.getTurn
+  const winnerNote = !gameImpl?.formatTotal
     ? `${direction === 'low' ? 'Lowest' : 'Highest'} total after ${rounds}`
     : winnerTotal.reachedGoal
       ? `Out in ${rounds}`
@@ -450,7 +457,7 @@ export default function SessionPage() {
               {winnerNote}
               {winnerRows[0] &&
                 !winnerTotal.reachedGoal &&
-                ` · ${winnerTotal.value} ${winnerTotal.unit}`}
+                ` · ${formatPoints(winnerTotal.value)} ${winnerTotal.unit}`}
             </p>
           </div>
         </section>
@@ -474,13 +481,13 @@ export default function SessionPage() {
         </section>
       )}
 
-      {active && turn && thrower && (
-        <DartPad
+      {active && TurnPad && turnInput && thrower && (
+        <TurnPad
           key={round!.round_number}
           name={thrower.name}
-          turn={turn}
-          darts={darts}
-          onChange={(next) => setEntered({ round: round!.round_number, darts: next })}
+          start={turnStart}
+          data={turnInput.data}
+          onChange={(data) => setEntered({ round: round!.round_number, data })}
         />
       )}
 
@@ -527,7 +534,7 @@ export default function SessionPage() {
                         data-testid="throwing"
                         className="shrink-0 rounded-full bg-ink px-2 py-0.5 text-[11px] font-extrabold text-surface"
                       >
-                        Throwing
+                        {gameImpl?.turnVerb === 'roll' ? 'Rolling' : 'Throwing'}
                       </span>
                     )}
                   </div>
@@ -536,7 +543,7 @@ export default function SessionPage() {
                       data-testid="player-total"
                       className="text-[32px] leading-none font-extrabold tracking-tight tabular-nums text-ink"
                     >
-                      {total.value}
+                      {formatPoints(total.value)}
                     </span>
                     <span className={`text-sm font-semibold ${subtle}`}>{total.unit}</span>
                   </p>
@@ -681,7 +688,7 @@ export default function SessionPage() {
               type="button"
               onClick={handleFinish}
               // A finished turn is saved first, so that a win can't be lost.
-              disabled={!hasScoredRounds || finishing || !!turn?.done}
+              disabled={!hasScoredRounds || finishing || turnReady}
               data-testid="finish-game"
               title="Finish game"
               className="h-[52px] shrink-0 rounded-[14px] border border-line bg-surface px-4 text-[15px] font-bold text-danger transition hover:bg-surface-2 active:scale-[0.98] disabled:opacity-50"
@@ -693,7 +700,7 @@ export default function SessionPage() {
               onClick={handleSubmit}
               disabled={
                 submitting ||
-                (turn !== null && !turn.done) ||
+                (!!turnInput && !turnReady) ||
                 !!ruleViolation ||
                 requiredRoundFieldMissing ||
                 requiredPlayerFieldMissing ||
@@ -704,10 +711,8 @@ export default function SessionPage() {
             >
               {submitting
                 ? 'Saving...'
-                : turn
-                  ? turn.out
-                    ? 'Finish leg'
-                    : 'Next player'
+                : turnMeta
+                  ? (gameImpl?.getTurnAction?.(turnMeta, turnInput!) ?? 'Next player')
                   : `Submit round ${round.round_number}`}
             </button>
           </div>
@@ -988,7 +993,7 @@ function RoundHistory({
                     key={players[i].player_id}
                     className={`px-2 py-2 text-right ${s !== null && s === best ? 'font-extrabold text-ink' : 'text-muted'}`}
                   >
-                    {players[i].labels?.[n - 1] ?? s ?? '—'}
+                    {players[i].labels?.[n - 1] ?? (s === null ? '—' : formatPoints(s))}
                   </td>
                 ))}
               </tr>

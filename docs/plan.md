@@ -4,7 +4,7 @@ state: paused
 
 # Plan
 
-Gamez (named Cardz until 2026-12-31) is a local-first, installable PWA that keeps the score for card games and darts. It is hosted on GitHub Pages, and all data stays in the browser.
+Gamez (named Cardz until 2026-12-31) is a local-first, installable PWA that keeps the score for card games, darts and dice games. It is hosted on GitHub Pages, and all data stays in the browser.
 
 ## Next step
 
@@ -19,6 +19,7 @@ None. The todo list is empty: add an item there when there is new work, and set 
 | [High Score](games/high-score.md) | Open-ended points for any game where the highest total wins. |
 | [Low Score](games/low-score.md) | Open-ended points for any game where the lowest total wins. |
 | [301 Darts](games/301.md) | Count down from 301, dart by dart. First to exactly 0 wins. |
+| [Farkle](games/farkle.md) | Set aside scoring dice, then bank or farkle. Highest total after the last turns wins. |
 
 ## 2. Todo
 

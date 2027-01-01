@@ -1,39 +1,27 @@
 import { useState } from 'react'
-import { BULL, DARTS_PER_TURN, MISS, dartLabel, type Dart, type TurnResult } from '../games/darts301'
+import { BULL, DARTS_PER_TURN, MISS, dartLabel, playTurn, type Dart, type TurnStart } from '../games/darts301'
+import { PAD_KEY as KEY, PAD_KEY_PLAIN as PLAIN, type TurnPadProps } from './turnPad'
 
 const NUMBERS = [...Array.from({ length: 20 }, (_, i) => i + 1), BULL]
-
-const KEY =
-  'h-12 min-w-0 rounded-[10px] border text-base font-bold tabular-nums transition active:scale-[0.96] disabled:opacity-45 disabled:active:scale-100'
-const PLAIN = 'border-line bg-surface-2 text-ink hover:border-line-strong'
 
 /**
  * Entry for one turn of darts: three slots, the numbers, and Double and Triple
  * keys that apply to the next number only.
  */
-export default function DartPad({
-  name,
-  turn,
-  darts,
-  onChange,
-}: {
-  name: string
-  /** The turn so far, from `darts`. */
-  turn: TurnResult
-  darts: Dart[]
-  onChange: (darts: Dart[]) => void
-}) {
+export default function DartPad({ name, start, data, onChange }: TurnPadProps) {
+  const darts: Dart[] = data.darts ?? []
+  const turn = playTurn(start as TurnStart, darts)
   const [multiplier, setMultiplier] = useState<Dart['multiplier']>(1)
 
   function add(dart: Dart) {
-    onChange([...darts, dart])
+    onChange({ darts: [...darts, dart] })
     setMultiplier(1)
   }
 
   function back() {
     // Back clears a picked Double or Triple before it removes a dart.
     if (multiplier !== 1) setMultiplier(1)
-    else onChange(darts.slice(0, -1))
+    else onChange({ darts: darts.slice(0, -1) })
   }
 
   const status = turn.bust

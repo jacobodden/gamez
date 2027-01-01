@@ -1,4 +1,4 @@
-import { inSeatOrder, nextSeatId } from './dealer'
+import { turnPlayerId } from './dealer'
 import type { CardGame, PlayerScoreInput, RoundMeta } from './types'
 
 /** Every player counts down from here. */
@@ -114,6 +114,7 @@ export const darts301: CardGame = {
   scoreDirection: 'high',
   cardFace: 'dartboard',
   roundMode: 'open',
+  turnVerb: 'throw',
 
   getConfigSchema: () => [
     {
@@ -136,10 +137,9 @@ export const darts301: CardGame = {
   // Darts are entered on the turn pad, not in per-player fields.
   getRoundSchema: () => [],
 
-  getTurn({ config, players, totals, previous }) {
-    const thrower =
-      nextSeatId(players, previous?.thrower_id) ??
-      inSeatOrder(players)[(config.first_thrower_index ?? 0) % players.length].id
+  getTurn(context) {
+    const { config, totals } = context
+    const thrower = turnPlayerId(context)
     const start: TurnStart = {
       thrower_id: thrower,
       to_go: START_SCORE - (totals.get(thrower) ?? 0),
@@ -169,6 +169,8 @@ export const darts301: CardGame = {
     }),
 
   isGameOver: (meta, results) => results.some((r) => r.score === turnStart(meta).to_go),
+
+  getTurnAction: (meta, input) => (playTurn(turnStart(meta), dartsOf(input)).out ? 'Finish leg' : 'Next player'),
 
   getGoal(config) {
     const { double_in, double_out } = rules(config)

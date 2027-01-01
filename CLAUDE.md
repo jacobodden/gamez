@@ -1,6 +1,6 @@
 # gamez
 
-A score keeper for card games and darts: a local-first PWA (Vite, React 19, Tailwind 4, Dexie) on GitHub
+A score keeper for card games, darts and dice games: a local-first PWA (Vite, React 19, Tailwind 4, Dexie) on GitHub
 Pages under `/gamez/`. No server, no sync, no sign-in. `docs/architecture.md` is the
 overview: stack, source layout, routes, the Dexie schema, the `CardGame` hooks, themes, PWA,
 scripts, CI and deployment. Read it before you change an area you don't know.
@@ -11,6 +11,7 @@ Game rules:
 - @docs/games/high-score.md
 - @docs/games/low-score.md
 - @docs/games/301.md
+- @docs/games/farkle.md
 
 Work in a `wt` worktree on a `claude/<ticket>-<type>-<desc>` branch and open a PR
 (`~/development/CLAUDE.md`).

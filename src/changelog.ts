@@ -23,6 +23,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2027-01-01b',
+    date: '2027-01-01',
+    title: 'New game: Farkle',
+    items: [
+      'Keep score for Farkle while you roll your own dice. Tap what you set aside, and Gamez adds it up and counts the dice left. Then bank, or tap Farkle.',
+      'When a player reaches the target, everyone else gets one last turn.',
+      'Choose the target and the minimum to get on the board when you start.',
+      'Large scores now show a comma, such as 10,350.',
+    ],
+  },
+  {
     id: '2027-01-01',
     date: '2027-01-01',
     title: 'A new app icon',

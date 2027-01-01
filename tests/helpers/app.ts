@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 
 export type Theme = 'light' | 'dark'
 
-export type GameSlug = 'up-and-down' | 'pay-me' | 'high-score' | 'low-score' | 'darts-301'
+export type GameSlug = 'up-and-down' | 'pay-me' | 'high-score' | 'low-score' | 'darts-301' | 'farkle'
 
 export interface CreateSessionOptions {
   gameSlug: GameSlug
@@ -323,5 +323,21 @@ export async function enterDarts(page: Page, player: string, darts: string[]): P
     if (modifier) await pad.getByRole('button', { name: modifier === 'D' ? 'Double' : 'Triple' }).click()
     if (number) await pad.getByTestId(`dart-${number}`).click()
     else await pad.getByRole('button', { name: dart, exact: true }).click()
+  }
+}
+
+/** Enter and save one turn of Farkle: combo ids, e.g. ['three-4', 'one'], with 'farkle' last to lose it. */
+export async function rollTurn(page: Page, player: string, combos: string[]): Promise<void> {
+  await enterCombos(page, player, combos)
+  await page.getByTestId('submit-round').click()
+}
+
+/** Tap combinations (or 'farkle') on the Farkle turn pad without saving the turn. */
+export async function enterCombos(page: Page, player: string, combos: string[]): Promise<void> {
+  const pad = page.getByTestId('farkle-pad')
+  await expect(pad.getByTestId('thrower')).toHaveText(`${player} to roll`)
+  for (const combo of combos) {
+    if (combo === 'farkle') await pad.getByRole('button', { name: 'Farkle' }).click()
+    else await pad.getByTestId(`combo-${combo}`).click()
   }
 }

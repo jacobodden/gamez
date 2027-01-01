@@ -29,7 +29,7 @@ export default defineConfig({
       manifest: {
         name: 'Gamez',
         short_name: 'Gamez',
-        description: 'Score keeper for card games and darts',
+        description: 'Score keeper for card games, darts and dice games',
         theme_color: '#1e6b4e',
         background_color: '#eef3ef',
         display: 'standalone',
