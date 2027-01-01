@@ -13,7 +13,7 @@ export interface Combo {
 }
 
 /** Points for three of each face, from 1 to 6. */
-const THREES = [300, 200, 300, 400, 500, 600]
+const THREES = [1000, 200, 300, 400, 500, 600]
 
 export const SINGLES: readonly Combo[] = [
   { id: 'one', label: 'Single 1', points: 100, dice: 1 },

@@ -23,6 +23,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2027-01-01c',
+    date: '2027-01-01',
+    title: 'Farkle: three 1s score 1,000',
+    items: ['Three 1s now score 1,000 points, not 300. The other three of a kinds score the same as before.'],
+  },
+  {
     id: '2027-01-01b',
     date: '2027-01-01',
     title: 'New game: Farkle',

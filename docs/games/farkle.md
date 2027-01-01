@@ -36,7 +36,7 @@ Gamez does not know what you rolled. A combination must come from one roll: two 
 |---|---|---|
 | Single 1 | 1 | 100 |
 | Single 5 | 1 | 50 |
-| Three 1s | 3 | 300 |
+| Three 1s | 3 | 1,000 |
 | Three 2s | 3 | 200 |
 | Three 3s | 3 | 300 |
 | Three 4s | 3 | 400 |

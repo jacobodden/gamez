@@ -17,7 +17,7 @@ describe('playFarkle', () => {
   it.each([
     ['one', 100, 5],
     ['five', 50, 5],
-    ['three-1', 300, 3],
+    ['three-1', 1000, 3],
     ['three-2', 200, 3],
     ['three-3', 300, 3],
     ['three-4', 400, 3],
